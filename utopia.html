@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>UtopIA — Construis ton monde idéal</title>
+<style>
+/* ── Reset ── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ── Variables ── */
+:root {
+  --gold: #c9a84c;
+  --gold2: #e8cc7a;
+  --dark: #0b0c14;
+  --card: rgba(20, 22, 38, 0.92);
+  --parch: #f0ead8;
+  --mist: #8a9ab8;
+  --green: #4a9a72;
+  --border: rgba(201,168,76,0.25);
+  --font-title: Georgia, 'Times New Roman', serif;
+  --font-body: Georgia, 'Times New Roman', serif;
+  --font-mono: 'Courier New', Courier, monospace;
+}
+
+/* ── Body & background ── */
+body {
+  background: #0b0c14;
+  color: var(--parch);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem 5rem;
+  position: relative;
+}
+
+/* gradient sky */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 65% 15%, #1a2a4a 0%, transparent 65%),
+    radial-gradient(ellipse 50% 60% at 5% 85%, #0f1a2e 0%, transparent 55%),
+    #0b0c14;
+  pointer-events: none;
+}
+
+/* stars */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 8%  12%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 23% 35%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 41% 8%,  rgba(201,168,76,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 22%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 77% 48%, rgba(201,168,76,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 18%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 15% 65%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 52% 72%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 83% 79%, rgba(201,168,76,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 35% 90%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 68% 93%, rgba(255,255,255,0.3) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ── App container ── */
+#app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 640px;
+}
+
+/* ── Header ── */
+.logo {
+  font-family: var(--font-title);
+  font-size: 3.5rem;
+  font-weight: bold;
+  text-align: center;
+  letter-spacing: 0.08em;
+  margin: 1.5rem 0 0.4rem;
+  color: var(--parch);
+}
+.logo .em { color: var(--gold); }
+
+.tagline {
+  text-align: center;
+  font-style: italic;
+  color: var(--mist);
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  margin-bottom: 1.8rem;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  margin: 1rem 0 1.5rem;
+  opacity: 0.5;
+}
+
+/* ── Card ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 1.8rem 2rem;
+  border-radius: 3px;
+}
+
+/* ── Step label ── */
+.step-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--gold);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 0.9rem;
+  opacity: 0.8;
+}
+
+/* ── Question ── */
+.question {
+  font-size: 1.2rem;
+  line-height: 1.75;
+  margin-bottom: 1.4rem;
+  color: var(--parch);
+}
+
+/* ── Choices ── */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.choice {
+  background: transparent;
+  border: 1px solid rgba(201,168,76,0.22);
+  color: var(--parch);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 2px;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  line-height: 1.5;
+  width: 100%;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.choice:hover {
+  border-color: var(--gold);
+  color: #fff;
+  background: rgba(201,168,76,0.08);
+}
+.choice.selected {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(201,168,76,0.1);
+}
+.choice.dim {
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.ck {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--gold);
+  margin-top: 0.18rem;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+/* ── Progress dots ── */
+.dots {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin: 0.8rem 0 1rem;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(201,168,76,0.18);
+  transition: background 0.3s;
+}
+.dot.done { background: var(--gold); }
+
+/* ── Input ── */
+.ni {
+  width: 100%;
+  background: rgba(5, 5, 15, 0.6);
+  border: 1px solid rgba(201,168,76,0.25);
+  color: var(--parch);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 2px;
+  outline: none;
+  margin: 0.9rem 0 0.5rem;
+  transition: border-color 0.2s;
+}
+.ni:focus { border-color: var(--gold); }
+.ni::placeholder { color: var(--mist); opacity: 0.6; }
+
+/* ── Button ── */
+.btn {
+  display: inline-block;
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: var(--font-title);
+  font-size: 0.85rem;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  padding: 0.65rem 1.8rem;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.2s, color 0.2s;
+  margin-top: 1rem;
+}
+.btn:hover { background: rgba(201,168,76,0.15); color: #fff; }
+
+/* ── Quote ── */
+.quote {
+  font-style: italic;
+  color: var(--mist);
+  font-size: 0.95rem;
+  border-left: 2px solid rgba(201,168,76,0.35);
+  padding: 0.4rem 1rem;
+  margin-bottom: 1.1rem;
+  line-height: 1.7;
+}
+
+/* ── Result ── */
+.story-title {
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: var(--gold);
+  margin-bottom: 0.3rem;
+  text-align: center;
+}
+.story-tag {
+  text-align: center;
+  font-style: italic;
+  color: var(--mist);
+  font-size: 0.92rem;
+  margin-bottom: 1.3rem;
+}
+.story-body {
+  font-size: 1.07rem;
+  line-height: 2;
+  color: var(--parch);
+  border-left: 2px solid var(--gold);
+  padding-left: 1.1rem;
+  margin: 1.1rem 0;
+}
+.story-ref {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--green);
+  letter-spacing: 0.07em;
+  margin-top: 1rem;
+  opacity: 0.9;
+  line-height: 1.6;
+}
+
+/* ── Screen visibility — SIMPLE, no animation tricks ── */
+.screen { display: block; }
+.screen.hidden { display: none; }
+
+/* ── Footer ── */
+.foot {
+  text-align: center;
+  color: rgba(138,154,184,0.3);
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  margin-top: 2.5rem;
+  letter-spacing: 0.07em;
+}
+
+@media (max-width: 480px) {
+  .logo { font-size: 2.6rem; }
+  .card { padding: 1.4rem 1.2rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="logo">Ut<span class="em">op</span>IA</div>
+  <div class="tagline">Bâtis le monde que tu mérites d'habiter</div>
+  <div class="divider"></div>
+
+  <!-- ── ÉCRAN 0 : Accueil ── -->
+  <div id="s0" class="screen">
+    <div class="card">
+      <div class="quote">« L'utopie d'aujourd'hui est la réalité de demain. »<br>— Victor Hugo</div>
+      <p style="line-height:1.85; font-size:1.05rem;">
+        Cinq choix. Aucun mauvais.<br>
+        À la fin, <strong>ton histoire utopique personnelle</strong> sera révélée.
+      </p>
+      <input class="ni" id="pname" type="text" placeholder="Ton prénom (facultatif)" maxlength="24"/>
+      <br>
+      <button class="btn" onclick="startGame()">⟡ Commencer</button>
+    </div>
+    <p class="foot" style="margin-top:1.2rem">Cours HLP &middot; Philosophie &middot; Terminale</p>
+  </div>
+
+  <!-- ── ÉCRAN 1 : Questions ── -->
+  <div id="s1" class="screen hidden">
+    <div class="dots" id="dots"></div>
+    <div class="card">
+      <div class="step-label" id="slbl"></div>
+      <div class="question" id="qtext"></div>
+      <div class="choices" id="ch"></div>
+    </div>
+  </div>
+
+  <!-- ── ÉCRAN 2 : Résultat ── -->
+  <div id="s2" class="screen hidden">
+    <div class="card">
+      <div class="story-title" id="rt"></div>
+      <div class="story-tag"   id="rtag"></div>
+      <div class="story-body"  id="rbody"></div>
+      <div class="story-ref"   id="rref"></div>
+    </div>
+    <div style="text-align:center;">
+      <button class="btn" onclick="restart()">↺ Nouveau voyage</button>
+    </div>
+  </div>
+
+  <p class="foot">UtopIA &mdash; Projet pédagogique HLP</p>
+</div>
+
+<script>
+/* ── Questions ─────────────────────────────────────────── */
+var Qs = [
+  {
+    theme: "Fondement",
+    q: "Dans ta cité, qu'est-ce qui prime avant tout ?",
+    choices: [
+      { k:"A", t:"La liberté de chacun",       v:"lib"  },
+      { k:"B", t:"L'égalité entre tous",        v:"egal" },
+      { k:"C", t:"La vie en commun",             v:"com"  },
+      { k:"D", t:"La connaissance partagée",     v:"sav"  }
+    ]
+  },
+  {
+    theme: "Pouvoir",
+    q: "Qui gouverne ta cité idéale ?",
+    choices: [
+      { k:"A", t:"Les plus sages et vertueux",   v:"aris" },
+      { k:"B", t:"Le peuple, directement",        v:"demo" },
+      { k:"C", t:"Des règles — sans maître",      v:"anar" },
+      { k:"D", t:"Personne : chacun se gouverne", v:"auto" }
+    ]
+  },
+  {
+    theme: "Richesse",
+    q: "Comment la prospérité est-elle organisée ?",
+    choices: [
+      { k:"A", t:"À chacun selon ses besoins",              v:"com2" },
+      { k:"B", t:"Un revenu universel pour tous",            v:"rev"  },
+      { k:"C", t:"Le marché libre et la compétition",        v:"lib2" },
+      { k:"D", t:"Les machines travaillent, les humains créent", v:"post" }
+    ]
+  },
+  {
+    theme: "Nature",
+    q: "Ta cité et le monde naturel, quel rapport ?",
+    choices: [
+      { k:"A", t:"Retour à la terre, sobriété",        v:"eco"   },
+      { k:"B", t:"La tech au service du vivant",        v:"tech"  },
+      { k:"C", t:"L'humain façonne librement son monde",v:"anth"  },
+      { k:"D", t:"Dépasser les limites du corps",       v:"trans" }
+    ]
+  },
+  {
+    theme: "Bonheur",
+    q: "Dans ta cité, le bonheur, c'est quoi ?",
+    choices: [
+      { k:"A", t:"Vivre sans souffrance ni manque",      v:"hedo" },
+      { k:"B", t:"Agir selon sa propre vertu",            v:"virt" },
+      { k:"C", t:"Choisir librement son propre sens",     v:"exis" },
+      { k:"D", t:"La joie de tous avant la mienne",       v:"holi" }
+    ]
+  }
+];
+
+/* ── Données par pilier (Q0) ────────────────────────────── */
+var DATA = {
+  lib:  {
+    names: ["Eleutera", "La Cité des Vents Libres", "Liberandia"],
+    tag:   "« Exister, c'est choisir. »",
+    pilier:"la liberté individuelle",
+    philo: "Mill, Locke et Rousseau"
+  },
+  egal: {
+    names: ["Isoria", "La Cité du Niveau", "Équania"],
+    tag:   "« Ce qui est juste est ce qui est partagé. »",
+    pilier:"l'égalité radicale",
+    philo: "Rawls, Marx et Simone de Beauvoir"
+  },
+  com:  {
+    names: ["Synopolis", "La Cité des Liens", "Communara"],
+    tag:   "« Nul n'est seul dans la cité. »",
+    pilier:"la vie en commun",
+    philo: "Aristote, Fourier et Proudhon"
+  },
+  sav:  {
+    names: ["Sophia Nova", "La Cité Lumineuse", "Epistema"],
+    tag:   "« Apprendre, c'est déjà être libre. »",
+    pilier:"la connaissance partagée",
+    philo: "Platon, Condorcet et Dewey"
+  }
+};
+
+/* ── Fragments narratifs ────────────────────────────────── */
+var GOV = {
+  aris: "les plus sages y veillent comme des gardiens bienveillants",
+  demo: "le peuple délibère et décide ensemble chaque jour",
+  anar: "aucun maître n'y règne — des règles claires suffisent à l'ordre",
+  auto: "chaque habitant se gouverne lui-même"
+};
+var ECO = {
+  com2: "les ressources circulent librement selon les besoins de chacun",
+  rev:  "un revenu universel garantit la dignité de chaque habitant",
+  lib2: "l'initiative et la compétition libre éveillent l'énergie de tous",
+  post: "les machines accomplissent le labeur, libérant les humains pour créer et rêver"
+};
+var NAT = {
+  eco:  "les rues y sont vertes, les forêts proches, la sobriété célébrée",
+  tech: "la technologie protège la biosphère et sert le monde vivant",
+  anth: "les habitants façonnent leur paysage avec audace et raison",
+  trans:"la science repousse les limites du corps humain"
+};
+var BON = {
+  hedo: "nul n'y souffre inutilement — la paix de l'âme est un droit",
+  virt: "chacun y agit selon ses valeurs les plus profondes",
+  exis: "chaque habitant forge librement le sens de son existence",
+  holi: "la joie de chacun se tisse dans la joie de tous"
+};
+
+/* ── État ───────────────────────────────────────────────── */
+var pname = "l'Architecte";
+var step  = 0;
+var picks = [];
+
+/* ── Fonctions utilitaires ──────────────────────────────── */
+function show(id) {
+  document.getElementById(id).classList.remove('hidden');
+}
+function hide(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+/* ── Démarrage ──────────────────────────────────────────── */
+function startGame() {
+  var v = document.getElementById('pname').value.trim();
+  if (v) pname = v;
+  step  = 0;
+  picks = [];
+
+  // Construire les dots
+  var dotsEl = document.getElementById('dots');
+  dotsEl.innerHTML = '';
+  for (var i = 0; i < Qs.length; i++) {
+    var d = document.createElement('div');
+    d.className = 'dot';
+    d.id = 'dot' + i;
+    dotsEl.appendChild(d);
+  }
+
+  renderQ();
+  hide('s0');
+  show('s1');
+}
+
+/* ── Affichage d'une question ───────────────────────────── */
+function renderQ() {
+  var q = Qs[step];
+  document.getElementById('slbl').textContent =
+    'Dilemme ' + (step + 1) + ' / ' + Qs.length + '  ·  ' + q.theme;
+  document.getElementById('qtext').textContent = q.q;
+
+  var container = document.getElementById('ch');
+  container.innerHTML = '';
+
+  for (var i = 0; i < q.choices.length; i++) {
+    (function(ch) {
+      var btn = document.createElement('button');
+      btn.className = 'choice';
+      btn.innerHTML = '<span class="ck">' + ch.k + '.</span>' + ch.t;
+      btn.onclick = function() { pick(ch, btn); };
+      container.appendChild(btn);
+    })(q.choices[i]);
+  }
+}
+
+/* ── Sélection d'un choix ───────────────────────────────── */
+function pick(ch, btn) {
+  picks.push(ch.v);
+
+  // Désactiver tous les boutons
+  var allBtns = document.querySelectorAll('.choice');
+  for (var i = 0; i < allBtns.length; i++) {
+    if (allBtns[i] === btn) {
+      allBtns[i].classList.add('selected');
+    } else {
+      allBtns[i].classList.add('dim');
+    }
+    allBtns[i].onclick = null;
+  }
+
+  // Allumer le dot
+  var dot = document.getElementById('dot' + step);
+  if (dot) dot.classList.add('done');
+
+  // Passer à la suite après un court délai
+  setTimeout(function() {
+    step++;
+    if (step < Qs.length) {
+      renderQ();
+    } else {
+      showResult();
+    }
+  }, 500);
+}
+
+/* ── Construction de l'histoire ─────────────────────────── */
+function buildStory() {
+  var p = picks[0], g = picks[1], r = picks[2], n = picks[3], b = picks[4];
+
+  var d = DATA[p] || DATA['lib'];
+  var namesList = d.names;
+  var uname = namesList[Math.floor(Math.random() * namesList.length)];
+
+  var who = (pname === "l'Architecte") ? "L'Architecte" : pname;
+
+  var govTxt  = GOV[g]  || "le peuple délibère";
+  var ecoTxt  = ECO[r]  || "les ressources sont partagées";
+  var natTxt  = NAT[n]  || "la nature est respectée";
+  var bonTxt  = BON[b]  || "chacun y trouve sa place";
+
+  var story =
+    who + " pose les yeux sur " + uname + ". " +
+    "Fondée sur " + d.pilier + ", cette cité respire d'une promesse rare. " +
+    "Ici, " + govTxt + ". " +
+    "La prospérité ? " + ecoTxt + ". " +
+    "Face à la nature, " + natTxt + ". " +
+    "Et partout, une conviction partagée : " + bonTxt + ". " +
+    "Ce n'est pas un rêve figé dans un livre — " +
+    "c'est une boussole que " + who + " porte désormais en soi.";
+
+  var ref =
+    "Résonances philosophiques : " + d.philo +
+    " reconnaîtraient ici les fondements de cette vision.";
+
+  return { uname: uname, tag: d.tag, story: story, ref: ref };
+}
+
+/* ── Affichage du résultat ──────────────────────────────── */
+function showResult() {
+  var result = buildStory();
+  document.getElementById('rt').textContent    = result.uname;
+  document.getElementById('rtag').textContent  = result.tag;
+  document.getElementById('rbody').textContent = result.story;
+  document.getElementById('rref').textContent  = result.ref;
+  hide('s1');
+  show('s2');
+}
+
+/* ── Redémarrage ────────────────────────────────────────── */
+function restart() {
+  picks  = [];
+  step   = 0;
+  pname  = "l'Architecte";
+  document.getElementById('pname').value = '';
+  hide('s2');
+  show('s0');
+}
+</script>
+</body>
+</html>
